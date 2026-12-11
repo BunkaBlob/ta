@@ -15,22 +15,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout repo
+      # 1️⃣ Checkout repo
       - uses: actions/checkout@v4
 
-      # 2. Set up Python
+      # 2️⃣ Set up Python
       - uses: actions/setup-python@v4
         with:
           python-version: "3.x"
 
-      # 3. Install dependencies (if any)
+      # 3️⃣ Install dependencies (if any)
       - run: |
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      # 4. Update JSON automatically
+      # 4️⃣ Update JSON automatically
       - run: python generate_audio_list.py
 
-      # 5. Commit JSON automatically if changed
+      # 5️⃣ Commit JSON automatically if changed
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
@@ -38,18 +38,9 @@ jobs:
           git diff-index --quiet HEAD || git commit -m "Update audio-list.json automatically"
           git push
 
-      # 6. Stage site files without audio_files or quran_audio
-      - name: Prepare Pages artifact without audio folders
-        run: |
-          rm -rf _site
-          mkdir -p _site
-          cp -r index.html about.html main.html quran.html audio-list.json quran_list.json _site/ 2>/dev/null || true
-          # Copy any asset folders you use, for example:
-          # cp -r css js assets images _site/ 2>/dev/null || true
-
-      - uses: actions/upload-pages-artifact@v4
+      # 6️⃣ Deploy to GitHub Pages
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: "_site"
-
+          path: '.'
       - id: deployment
         uses: actions/deploy-pages@v4
