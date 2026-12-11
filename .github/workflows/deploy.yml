@@ -38,9 +38,18 @@ jobs:
           git diff-index --quiet HEAD || git commit -m "Update audio-list.json automatically"
           git push
 
-      # 6️⃣ Deploy to GitHub Pages
-      - uses: actions/upload-pages-artifact@v3
+      # 6️⃣ Stage lightweight site files without audio_files and deploy to GitHub Pages
+      - name: Prepare Pages artifact without audio_files
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r index.html audio-list.json _site/ 2>/dev/null || true
+          # Copy any other site folders/files you need, e.g.:
+          # cp -r css js _site/ 2>/dev/null || true
+
+      - uses: actions/upload-pages-artifact@v4
         with:
-          path: '.'
+          path: "_site"
+
       - id: deployment
         uses: actions/deploy-pages@v4
